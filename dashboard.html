@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ads Commander Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="app-frame">
+      <aside class="sidebar">
+        <div class="brand-badge">AC</div>
+        <nav class="nav-stack">
+          <button class="nav-item active">Tổng quan</button>
+          <button class="nav-item" data-scroll="campaign-block">Chiến dịch</button>
+          <button class="nav-item" data-scroll="adset-block">Ad set</button>
+          <button class="nav-item" data-scroll="log-block">Nhật ký</button>
+          <button class="nav-item" id="open-settings">Thiết lập</button>
+        </nav>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Theo dõi hiệu quả quảng cáo, quản lý chiến dịch và đồng bộ dữ liệu với Meta.</p>
+            <h1>Tổng quan tài khoản ads</h1>
+          </div>
+          <div class="topbar-actions">
+            <button id="sync-now" class="action-button muted">Làm mới</button>
+            <button id="send-telegram-summary" class="action-button warm">Gửi Telegram</button>
+            <button id="export-json" class="action-button strong">Xuất báo cáo</button>
+          </div>
+        </header>
+
+        <main class="content-flow">
+          <section class="summary-row">
+            <article class="summary-card">
+              <div class="summary-icon orange">₫</div>
+              <div>
+                <span class="summary-label">Chi tiêu</span>
+                <strong id="summary-spend">0</strong>
+                <small id="summary-range">--</small>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon green">🛒</div>
+              <div>
+                <span class="summary-label">Purchases</span>
+                <strong id="summary-purchases">0</strong>
+                <small>Số purchase trong khung dữ liệu</small>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon blue">CPA</div>
+              <div>
+                <span class="summary-label">CPA trung bình</span>
+                <strong id="summary-cpa">0</strong>
+                <small>CPA purchase toàn account</small>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon purple">↗</div>
+              <div>
+                <span class="summary-label">ROAS</span>
+                <strong id="summary-roas">0</strong>
+                <small>Purchase value / spend</small>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon yellow">!</div>
+              <div>
+                <span class="summary-label">Link ad sets</span>
+                <strong id="summary-risk">0</strong>
+                <small>Ad set đang trong vùng rủi ro</small>
+              </div>
+            </article>
+          </section>
+
+          <section class="filter-bar">
+            <label>
+              <span>Khoảng thời gian</span>
+              <select id="filter-report-window">
+                <option value="today">Hôm nay</option>
+                <option value="yesterday">Hôm qua</option>
+                <option value="last_3d">3 ngày gần nhất</option>
+                <option value="last_7d">7 ngày gần nhất</option>
+                <option value="custom">Tùy chỉnh ngày</option>
+              </select>
+            </label>
+            <label class="date-field">
+              <span>Từ ngày</span>
+              <input id="filter-start-date" type="date" />
+            </label>
+            <label class="date-field">
+              <span>Đến ngày</span>
+              <input id="filter-end-date" type="date" />
+            </label>
+            <label>
+              <span>Campaign</span>
+              <select id="filter-campaign">
+                <option value="all">Tất cả</option>
+              </select>
+            </label>
+            <label>
+              <span>Trạng thái</span>
+              <select id="filter-tone">
+                <option value="all">Tất cả</option>
+                <option value="risk">Rủi ro</option>
+                <option value="warn">Cần chú ý</option>
+                <option value="good">Ổn định</option>
+              </select>
+            </label>
+            <label class="search-field">
+              <span>Tìm kiếm</span>
+              <input id="filter-search" type="search" placeholder="Tìm kiếm campaign, ad set..." />
+            </label>
+            <button id="apply-date-filter" class="action-button strong inline-button">Áp dụng ngày</button>
+          </section>
+
+          <section class="grid-two">
+            <article class="panel wide-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Hiệu quả theo thời gian</h2>
+                  <p>Biến động chi tiêu, purchases và CPA theo từng ngày.</p>
+                </div>
+                <div class="meta-note">
+                  <span>Last sync</span>
+                  <strong id="last-sync">Chưa có</strong>
+                </div>
+              </div>
+              <div id="trend-chart" class="trend-chart"></div>
+            </article>
+
+            <article class="panel side-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Tóm tắt dữ liệu</h2>
+                  <p>Khung nhìn nhanh theo dữ liệu đang lọc.</p>
+                </div>
+              </div>
+              <div class="mini-stats">
+                <div>
+                  <span>Campaign</span>
+                  <strong id="mini-campaign-count">0</strong>
+                </div>
+                <div>
+                  <span>Ad set</span>
+                  <strong id="mini-adset-count">0</strong>
+                </div>
+                <div>
+                  <span>ROAS tốt nhất</span>
+                  <strong id="mini-best-roas">0</strong>
+                </div>
+                <div>
+                  <span>Spend cao nhất</span>
+                  <strong id="mini-highest-spend">0</strong>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ad set đang nóng nhất</h2>
+                <p>Các ad set có CPA hoặc spend cần chú ý nhất hiện tại.</p>
+              </div>
+            </div>
+            <div id="heat-map" class="hot-strip"></div>
+          </section>
+
+          <section class="panel" id="campaign-block">
+            <div class="panel-head">
+              <div>
+                <h2>Chiến dịch nổi bật</h2>
+                <p>Bảng tổng hợp campaign theo bộ chỉ số bạn đang theo dõi.</p>
+              </div>
+              <div id="metric-selector" class="metric-selector"></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr id="campaign-header"></tr>
+                </thead>
+                <tbody id="campaign-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="adset-block">
+            <div class="panel-head">
+              <div>
+                <h2>Ad set chi tiết</h2>
+                <p>Bảng chi tiết để rà nhanh ad set nào đang kéo hiệu suất xuống.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr id="adset-header"></tr>
+                </thead>
+                <tbody id="adset-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="grid-two logs-grid" id="log-block">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Lịch sử xử lý</h2>
+                  <p>Các cảnh báo và hành động pause gần đây.</p>
+                </div>
+              </div>
+              <div id="action-feed" class="feed"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Nhật ký sync</h2>
+                  <p>Tình trạng đồng bộ dữ liệu và ghi log hệ thống.</p>
+                </div>
+              </div>
+              <div id="log-feed" class="feed"></div>
+            </article>
+          </section>
+        </main>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+    <script src="shared.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+  </html>

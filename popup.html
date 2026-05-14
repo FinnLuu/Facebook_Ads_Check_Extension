@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ads Commander</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="popup-shell">
+      <header class="masthead">
+        <p class="eyebrow">Ads Commander</p>
+        <h1>Tổng quan tài khoản ads</h1>
+        <p class="lede">Một màn hình nhanh để biết tài khoản đang ổn, nóng hay cần dừng ngay.</p>
+      </header>
+
+      <section class="status-band">
+        <div>
+          <span class="label">Lần sync</span>
+          <strong id="last-sync">Chưa có</strong>
+        </div>
+        <div>
+          <span class="label">Trạng thái</span>
+          <strong id="sync-status">Idle</strong>
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <article>
+          <span class="label">Spend</span>
+          <strong id="kpi-spend">0</strong>
+        </article>
+        <article>
+          <span class="label">Purchases</span>
+          <strong id="kpi-purchases">0</strong>
+        </article>
+        <article>
+          <span class="label">CPA</span>
+          <strong id="kpi-cpa">0</strong>
+        </article>
+        <article>
+          <span class="label">Risk</span>
+          <strong id="kpi-risk">0</strong>
+        </article>
+      </section>
+
+      <section class="spotlight">
+        <div class="section-head">
+          <h2>Ad set nóng nhất</h2>
+          <button id="run-sync" class="ghost">Sync ngay</button>
+        </div>
+        <div id="hot-list" class="hot-list"></div>
+      </section>
+
+      <footer class="actions">
+        <button id="open-dashboard" class="primary">Mở dashboard đầy đủ</button>
+      </footer>
+    </div>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+  </html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ads Commander Settings</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <div class="settings-shell">
+      <header class="settings-topbar">
+        <div>
+          <p class="eyebrow">Thiết lập hệ thống</p>
+          <h1>Meta API, rule và Telegram</h1>
+          <p class="lede">Tất cả phần cấu hình được tách riêng để trang tổng quan chỉ còn số liệu và báo cáo.</p>
+        </div>
+        <div class="settings-actions">
+          <button id="open-dashboard" class="secondary">Mở tổng quan</button>
+          <button id="send-telegram-summary" class="primary">Gửi test Telegram</button>
+        </div>
+      </header>
+
+      <main class="settings-grid">
+        <section class="settings-panel">
+          <div class="panel-head">
+            <h2>Kết nối Meta API</h2>
+            <p>Nhập access token và ad account để extension đồng bộ dữ liệu trực tiếp từ Meta.</p>
+          </div>
+          <form id="settings-form" class="settings-form">
+            <label>
+              <span>Access token</span>
+              <textarea name="accessToken" rows="4" placeholder="EAAB..."></textarea>
+            </label>
+            <div class="two-col">
+              <label>
+                <span>Ad account ID</span>
+                <input name="adAccountId" type="text" placeholder="1234567890" />
+              </label>
+              <label>
+                <span>Graph API version</span>
+                <input name="apiVersion" type="text" placeholder="v19.0" />
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>Khung báo cáo mặc định</span>
+                <select name="reportWindow">
+                  <option value="today">Hôm nay</option>
+                  <option value="yesterday">Hôm qua</option>
+                  <option value="last_3d">3 ngày gần nhất</option>
+                  <option value="last_7d">7 ngày gần nhất</option>
+                  <option value="custom">Tùy chỉnh ngày</option>
+                </select>
+              </label>
+              <div class="info-card">
+                <span>Chu kỳ sync</span>
+                <strong>5 phút một lần</strong>
+                <small>Extension tự đồng bộ theo lịch cố định khi Chrome đang mở.</small>
+              </div>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>Từ ngày</span>
+                <input name="customStartDate" type="date" />
+              </label>
+              <label>
+                <span>Đến ngày</span>
+                <input name="customEndDate" type="date" />
+              </label>
+            </div>
+
+            <div class="panel-head section-space">
+              <h2>Rule vận hành</h2>
+              <p>Ngưỡng CPA, spend và cách hệ thống phản ứng.</p>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>CPA ngưỡng (VND)</span>
+                <input name="cpaThreshold" type="number" min="1" />
+              </label>
+              <label>
+                <span>Spend tối thiểu (VND)</span>
+                <input name="spendThreshold" type="number" min="1" />
+              </label>
+            </div>
+            <label class="toggle-row">
+              <span>Tự động pause ad set</span>
+              <input name="autoPause" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <span>Bật thông báo Chrome</span>
+              <input name="notificationsEnabled" type="checkbox" />
+            </label>
+
+            <div class="panel-head section-space">
+              <h2>Telegram</h2>
+              <p>Gửi alert và báo cáo tổng quan về bot Telegram của bạn.</p>
+            </div>
+            <label>
+              <span>Bot token</span>
+              <input name="telegramBotToken" type="password" />
+            </label>
+            <label>
+              <span>Chat ID</span>
+              <input name="telegramChatId" type="text" />
+            </label>
+            <label class="toggle-row">
+              <span>Gửi alert lên Telegram</span>
+              <input name="telegramAlertsEnabled" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <span>Gửi báo cáo tổng quan sau mỗi sync</span>
+              <input name="telegramSummaryEnabled" type="checkbox" />
+            </label>
+
+            <div class="panel-head section-space">
+              <h2>Chỉ số mặc định</h2>
+              <p>Những cột sẽ được bật sẵn trong bảng campaign và ad set.</p>
+            </div>
+            <div id="settings-metric-grid" class="metric-grid"></div>
+            <button class="primary block-button" type="submit">Lưu cấu hình</button>
+          </form>
+        </section>
+      </main>
+      <div id="toast" class="toast"></div>
+    </div>
+    <script src="shared.js"></script>
+    <script src="settings.js"></script>
+  </body>
+  </html>
