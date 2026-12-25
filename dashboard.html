@@ -1,235 +1,257 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ads Commander Dashboard</title>
-    <link rel="stylesheet" href="dashboard.css" />
-  </head>
-  <body>
-    <div class="app-frame">
-      <aside class="sidebar">
-        <div class="brand-badge">AC</div>
-        <nav class="nav-stack">
-          <button class="nav-item active">Tổng quan</button>
-          <button class="nav-item" data-scroll="campaign-block">Chiến dịch</button>
-          <button class="nav-item" data-scroll="adset-block">Ad set</button>
-          <button class="nav-item" data-scroll="log-block">Nhật ký</button>
-          <button class="nav-item" id="open-settings">Thiết lập</button>
-        </nav>
-      </aside>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ads Commander · Tổng quan</title>
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="orders.css">
 
-      <div class="workspace">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">Theo dõi hiệu quả quảng cáo, quản lý chiến dịch và đồng bộ dữ liệu với Meta.</p>
-            <h1>Tổng quan tài khoản ads</h1>
-          </div>
-          <div class="topbar-actions">
-            <button id="sync-now" class="action-button muted">Làm mới</button>
-            <button id="send-telegram-summary" class="action-button warm">Gửi Telegram</button>
-            <button id="export-json" class="action-button strong">Xuất báo cáo</button>
-          </div>
-        </header>
-
-        <main class="content-flow">
-          <section class="summary-row">
-            <article class="summary-card">
-              <div class="summary-icon orange">₫</div>
-              <div>
-                <span class="summary-label">Chi tiêu</span>
-                <strong id="summary-spend">0</strong>
-                <small id="summary-range">--</small>
-              </div>
-            </article>
-            <article class="summary-card">
-              <div class="summary-icon green">🛒</div>
-              <div>
-                <span class="summary-label">Purchases</span>
-                <strong id="summary-purchases">0</strong>
-                <small>Số purchase trong khung dữ liệu</small>
-              </div>
-            </article>
-            <article class="summary-card">
-              <div class="summary-icon blue">CPA</div>
-              <div>
-                <span class="summary-label">CPA trung bình</span>
-                <strong id="summary-cpa">0</strong>
-                <small>CPA purchase toàn account</small>
-              </div>
-            </article>
-            <article class="summary-card">
-              <div class="summary-icon purple">↗</div>
-              <div>
-                <span class="summary-label">ROAS</span>
-                <strong id="summary-roas">0</strong>
-                <small>Purchase value / spend</small>
-              </div>
-            </article>
-            <article class="summary-card">
-              <div class="summary-icon yellow">!</div>
-              <div>
-                <span class="summary-label">Link ad sets</span>
-                <strong id="summary-risk">0</strong>
-                <small>Ad set đang trong vùng rủi ro</small>
-              </div>
-            </article>
-          </section>
-
-          <section class="filter-bar">
-            <label>
-              <span>Khoảng thời gian</span>
-              <select id="filter-report-window">
-                <option value="today">Hôm nay</option>
-                <option value="yesterday">Hôm qua</option>
-                <option value="last_3d">3 ngày gần nhất</option>
-                <option value="last_7d">7 ngày gần nhất</option>
-                <option value="custom">Tùy chỉnh ngày</option>
-              </select>
-            </label>
-            <label class="date-field">
-              <span>Từ ngày</span>
-              <input id="filter-start-date" type="date" />
-            </label>
-            <label class="date-field">
-              <span>Đến ngày</span>
-              <input id="filter-end-date" type="date" />
-            </label>
-            <label>
-              <span>Campaign</span>
-              <select id="filter-campaign">
-                <option value="all">Tất cả</option>
-              </select>
-            </label>
-            <label>
-              <span>Trạng thái</span>
-              <select id="filter-tone">
-                <option value="all">Tất cả</option>
-                <option value="risk">Rủi ro</option>
-                <option value="warn">Cần chú ý</option>
-                <option value="good">Ổn định</option>
-              </select>
-            </label>
-            <label class="search-field">
-              <span>Tìm kiếm</span>
-              <input id="filter-search" type="search" placeholder="Tìm kiếm campaign, ad set..." />
-            </label>
-            <button id="apply-date-filter" class="action-button strong inline-button">Áp dụng ngày</button>
-          </section>
-
-          <section class="grid-two">
-            <article class="panel wide-panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Hiệu quả theo thời gian</h2>
-                  <p>Biến động chi tiêu, purchases và CPA theo từng ngày.</p>
-                </div>
-                <div class="meta-note">
-                  <span>Last sync</span>
-                  <strong id="last-sync">Chưa có</strong>
-                </div>
-              </div>
-              <div id="trend-chart" class="trend-chart"></div>
-            </article>
-
-            <article class="panel side-panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Tóm tắt dữ liệu</h2>
-                  <p>Khung nhìn nhanh theo dữ liệu đang lọc.</p>
-                </div>
-              </div>
-              <div class="mini-stats">
-                <div>
-                  <span>Campaign</span>
-                  <strong id="mini-campaign-count">0</strong>
-                </div>
-                <div>
-                  <span>Ad set</span>
-                  <strong id="mini-adset-count">0</strong>
-                </div>
-                <div>
-                  <span>ROAS tốt nhất</span>
-                  <strong id="mini-best-roas">0</strong>
-                </div>
-                <div>
-                  <span>Spend cao nhất</span>
-                  <strong id="mini-highest-spend">0</strong>
-                </div>
-              </div>
-            </article>
-          </section>
-
-          <section class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Ad set đang nóng nhất</h2>
-                <p>Các ad set có CPA hoặc spend cần chú ý nhất hiện tại.</p>
-              </div>
-            </div>
-            <div id="heat-map" class="hot-strip"></div>
-          </section>
-
-          <section class="panel" id="campaign-block">
-            <div class="panel-head">
-              <div>
-                <h2>Chiến dịch nổi bật</h2>
-                <p>Bảng tổng hợp campaign theo bộ chỉ số bạn đang theo dõi.</p>
-              </div>
-              <div id="metric-selector" class="metric-selector"></div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr id="campaign-header"></tr>
-                </thead>
-                <tbody id="campaign-table"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="panel" id="adset-block">
-            <div class="panel-head">
-              <div>
-                <h2>Ad set chi tiết</h2>
-                <p>Bảng chi tiết để rà nhanh ad set nào đang kéo hiệu suất xuống.</p>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr id="adset-header"></tr>
-                </thead>
-                <tbody id="adset-table"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="grid-two logs-grid" id="log-block">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Lịch sử xử lý</h2>
-                  <p>Các cảnh báo và hành động pause gần đây.</p>
-                </div>
-              </div>
-              <div id="action-feed" class="feed"></div>
-            </article>
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Nhật ký sync</h2>
-                  <p>Tình trạng đồng bộ dữ liệu và ghi log hệ thống.</p>
-                </div>
-              </div>
-              <div id="log-feed" class="feed"></div>
-            </article>
-          </section>
-        </main>
-      </div>
-      <div id="toast" class="toast"></div>
+</head>
+<body>
+<a class="skip" href="#overview">Đến nội dung chính</a>
+<aside class="sidebar">
+  <div class="brand"><span class="logo" aria-hidden="true">↗</span><strong>Ads Commander</strong></div>
+  <nav aria-label="Điều hướng dashboard" id="navigation">
+    <a href="#overview" aria-label="Tổng quan" title="Tổng quan" aria-current="location"><span class="nav-label">Tổng quan</span></a>
+    <a href="#attention" aria-label="Cần xử lý" title="Cần xử lý"><span class="nav-label">Cần xử lý</span><span id="alert-count" class="pill risk">0</span></a>
+    <a href="#analysis" aria-label="Phân tích" title="Phân tích"><span class="nav-label">Phân tích</span></a>
+    <a href="#orders" aria-label="Đơn hàng" title="Đơn hàng"><span class="nav-label">Đơn hàng</span><span id="orders-badge" class="pill" hidden></span></a>
+    <a href="#detail" aria-label="Chi tiết" title="Chi tiết"><span class="nav-label">Chi tiết</span></a>
+    <a href="#automation" aria-label="Tự động hóa" title="Tự động hóa"><span class="nav-label">Tự động hóa</span></a>
+    <a href="#logs" aria-label="Nhật ký" title="Nhật ký"><span class="nav-label">Nhật ký</span></a>
+    <button id="open-settings" aria-label="Thiết lập" title="Thiết lập"><span class="nav-label">Thiết lập</span></button>
+  </nav>
+  <div class="account"><span class="avatar" aria-hidden="true">M</span><div class="nav-label"><strong id="account-connection">Chưa đồng bộ</strong><br><small id="account-id-label">Tài khoản Meta</small></div><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Giao diện tối" aria-pressed="false" title="Giao diện tối">☾</button></div>
+</aside>
+<main id="overview" tabindex="-1">
+  <header class="top">
+    <div><h1>Tổng quan quảng cáo</h1><p class="small">Theo dõi quảng cáo Meta</p></div>
+    <div class="row">
+      <button id="sync-now" class="primary">Làm mới</button><button id="export-json">Xuất báo cáo</button><button id="send-telegram-summary">Gửi Telegram</button><button id="emergency-stop" class="emergency">Dừng khẩn cấp</button>
     </div>
-    <script src="shared.js"></script>
-    <script src="dashboard.js"></script>
-  </body>
-  </html>
+  </header>
+  <div class="row periods" id="periods" aria-label="Chọn nhanh kỳ báo cáo">
+    <button class="segment" data-period="today" aria-pressed="true">Hôm nay</button><button class="segment" data-period="yesterday" aria-pressed="false">Hôm qua</button><button class="segment" data-period="last_3d" aria-pressed="false">3 ngày</button><button class="segment" data-period="last_7d" aria-pressed="false">7 ngày</button><button class="segment" data-period="custom" aria-pressed="false">Tùy chỉnh</button>
+  </div>
+  <div class="status" aria-label="Trạng thái tài khoản"><span id="health" class="pill inactive">● Chờ dữ liệu</span><span><strong id="summary-risk">0</strong> ad set rủi ro</span><strong id="operation-mode"></strong><span class="small" id="sync-state" role="status">Đồng bộ · <span id="last-sync">Chưa có</span></span></div>
+  <div class="sync-issue" id="sync-issue" role="status" hidden></div>
+<div class="sync-issue" id="automation-issue" role="status" hidden></div>
+  <section class="filters" aria-label="Bộ lọc báo cáo">
+    <div class="filter-inner">
+      <div class="row">
+        <label>Ngày<select id="filter-report-window"><option value="today">Hôm nay</option><option value="yesterday">Hôm qua</option><option value="last_3d">3 ngày</option><option value="last_7d">7 ngày</option><option value="custom">Tùy chỉnh</option></select></label>
+        <label id="start-label" class="date-field hidden">Từ ngày<input id="filter-start-date" type="date"></label>
+        <label id="end-label" class="date-field hidden">Đến ngày<input id="filter-end-date" type="date"></label>
+        <button id="apply-date-filter">Áp dụng ngày</button>
+        <label>Campaign<select id="filter-campaign"><option value="all">Tất cả</option></select></label>
+        <label>Tag<select id="filter-tag"><option value="all">Tất cả</option></select></label>
+        <label class="search">Tìm kiếm<input id="filter-search" type="search" placeholder="Campaign, ad set, creative"></label>
+        <details class="filter-more"><summary>Lọc thêm</summary><div class="filter-pop">
+          <label>Mức cảnh báo<select id="filter-tone"><option value="all">Tất cả</option><option value="good">Ổn định</option><option value="warn">Cần chú ý</option><option value="risk">Rủi ro</option><option value="inactive">Không hoạt động</option></select></label>
+          <label>Trạng thái<select id="filter-status"><option value="all">Tất cả</option><option value="running">Đang chạy</option><option value="inactive">Đã tạm dừng</option></select></label>
+        </div></details>
+      </div>
+      <p class="small scope">Ngày áp dụng cho báo cáo. Campaign và tag lọc KPI, trend, funnel, Creative và bảng chi tiết. Vị trí và Tuổi/giới phản ánh toàn tài khoản. Tìm kiếm, mức cảnh báo và trạng thái lọc bảng chi tiết.</p>
+      <p id="view-loading" class="small" role="status" hidden>Đang tải báo cáo đã chọn…</p><p class="risk small" id="date-error" role="alert" hidden></p>
+    </div>
+  </section>
+  <div class="flow">
+    <section aria-label="Chỉ số chính"><p id="summary-range" class="small"></p><div class="kpis" id="kpis">
+      <article class="kpi" aria-labelledby="label-spend"><span class="small" id="label-spend">Chi tiêu</span><strong id="summary-spend">—</strong><div class="kpi-meta" id="summary-spend-meta"></div></article>
+      <article class="kpi" aria-labelledby="label-messages"><span class="small" id="label-messages">Tin nhắn</span><strong id="summary-messages">—</strong><div class="kpi-meta" id="summary-messages-meta"></div></article>
+      <article class="kpi" aria-labelledby="label-cpmg"><span class="small" id="label-cpmg">Chi phí/tin</span><strong id="summary-cpmg">—</strong><div class="kpi-meta" id="summary-cpmg-meta"></div></article>
+      <article class="kpi" aria-labelledby="label-purchases"><span class="small" id="label-purchases">Đơn</span><strong id="summary-purchases">—</strong><div class="kpi-meta" id="summary-purchases-meta"></div></article>
+      <article class="kpi" aria-labelledby="label-cpa"><span class="small" id="label-cpa">CPA</span><strong id="summary-cpa">—</strong><div class="kpi-meta" id="summary-cpa-meta"></div></article>
+      <article class="kpi" aria-labelledby="label-roas"><span class="small" id="label-roas">ROAS</span><strong id="summary-roas">—</strong><div class="kpi-meta" id="summary-roas-meta"></div></article>
+    </div></section>
+    <div class="grid hero">
+      <section class="panel" aria-labelledby="daily-title">
+        <div class="head"><div><h2 id="daily-title">Hiệu suất theo ngày</h2><p class="small" id="daily-note"></p></div><div class="row"><select id="daily-metric" aria-label="Chỉ số chi phí"><option value="costPerMessageStart">Chi phí/tin</option><option value="cpa">CPA</option></select><select id="daily-days" aria-label="Số ngày trên biểu đồ"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30">30 ngày</option></select></div></div>
+        <div class="legend"><span><i class="spend"></i>Chi tiêu</span><span><i></i><span id="metric-name">Chi phí/tin</span></span><span><i class="target"></i><span id="metric-target"></span></span></div>
+        <div id="daily-performance-chart"></div>
+      </section>
+      <section class="panel" id="attention" aria-labelledby="attention-title"><div class="head"><div><h2 id="attention-title">Cần xử lý</h2><p id="today-tasks-date" class="small"></p></div><span id="queue-count" class="pill risk"></span></div><div id="queue" class="queue" tabindex="0" aria-label="Cuộn danh sách cần xử lý"><h3 id="today-tasks-title">Việc cần làm</h3><div id="today-tasks-list" aria-live="polite"></div><h3>Cảnh báo ad set</h3><div id="alert-panel" class="alert-list"></div><section id="creative-alert-section" class="monitor-alert-section" hidden>
+                <h3>Creative mệt</h3>
+                <div id="creative-alert-list" class="alert-list"></div>
+              </section></div></section>
+    </div>
+    <div class="grid">
+      <section class="panel"><div class="head"><div><h2>Hiệu quả campaign</h2><p class="small">Chi tiêu × hiệu quả · Kích thước theo số đơn</p></div><select id="bubble-metric" aria-label="Trục hiệu quả campaign"><option value="cpa">CPA</option><option value="roas">ROAS</option></select></div><div id="trend-chart"><p id="bubble-caption" class="small"></p><div id="bubble-plot"></div><p id="bubble-note" class="small" hidden>Campaign 0 đơn nằm ở mép trên vì chưa có CPA.</p><ul id="bubble-leaders" class="campaign-leaders" aria-label="Campaign chi tiêu cao nhất theo từng góc"></ul><div id="bubble-status" hidden></div></div></section>
+      <section class="panel"><div class="head"><div><h2>Ad set đốt tiền</h2><p class="small">Top 8 ad set đang chạy · Gồm ad set chưa có đơn</p></div></div><ul class="list" id="heat-map"></ul></section>
+    </div>
+    <section class="panel"><div class="head"><h2>Funnel và lợi nhuận</h2></div><div id="funnel-profit"></div></section>
+    <section class="panel"><div class="head"><div><h2>Số liệu kỳ trước</h2><p id="comparison-range" class="small"></p></div></div><div id="comparison-grid"></div></section>
+    <section class="panel" id="analysis"><div class="head"><h2>Phân tích</h2></div>
+      <div class="tabs" role="tablist" aria-label="Nhóm phân tích" id="analysis-tabs">
+        <button role="tab" id="tab-placement" aria-controls="placement-block" aria-selected="true">Vị trí</button><button role="tab" id="tab-demo" aria-controls="analysis-demo" aria-selected="false">Tuổi/giới</button><button role="tab" id="tab-hours" aria-controls="analysis-hours" aria-selected="false">Theo giờ</button><button role="tab" id="tab-creative" aria-controls="analysis-creative" aria-selected="false">Creative</button>
+      </div>
+      <div role="tabpanel" id="placement-block" aria-labelledby="tab-placement"><div class="row" id="placement-tab-bar" aria-label="Nền tảng vị trí"></div><div id="placement-chart"></div><div class="table-scroll" tabindex="0" aria-label="Bảng vị trí"><table><thead><tr id="placement-header"></tr></thead><tbody id="placement-table"></tbody></table></div></div>
+      <div role="tabpanel" id="analysis-demo" aria-labelledby="tab-demo" hidden><select id="demo-metric" aria-label="Chỉ số tuổi và giới"><option value="costPerMessageStart">Chi phí/tin</option><option value="cpa">CPA</option></select><div id="demographic-chart"></div></div>
+      <div role="tabpanel" id="analysis-hours" aria-labelledby="tab-hours" hidden><p class="small">Hôm nay và hôm qua đến cùng giờ · Theo campaign và tag</p><div id="hour-chart"></div></div>
+      <div role="tabpanel" id="analysis-creative" aria-labelledby="tab-creative" hidden><div class="grid"><div id="creative-scatter"></div><div id="creative-fatigue"></div></div></div>
+    </section>
+    <section class="panel" id="orders" aria-labelledby="orders-heading">
+      <div class="head">
+        <div><h2 id="orders-heading">Đơn hàng theo campaign</h2><p class="small" id="orders-period"></p></div>
+        <div class="row"><button id="orders-retry" type="button" hidden>Kiểm tra ngay</button><button id="orders-inbox" type="button">Kết nối Page API</button></div>
+      </div>
+      <p class="small" id="orders-help" role="status"></p>
+      <div id="orders-setup" hidden>
+        <p>Chỉ đọc qua Meta Graph API. Quét từng trang khi Chrome chạy, tiếp tục sau khi mở lại. Tự kiểm tra các hội thoại gần nhất mỗi 15 phút.</p>
+        <div class="row">
+          <label>Page ID <input id="orders-page" inputmode="numeric" autocomplete="off"></label>
+          <label>Page Access Token <input type="password" autocomplete="new-password" id="orders-token" placeholder="Thử quyền Meta hiện có"></label>
+          <label><input id="orders-reset" type="checkbox"> Dùng lại token từ Thiết lập</label>
+        </div>
+        <p class="small">Page cần quyền pages_messaging. Token nhập riêng được lưu trong Chrome cho các lần quét tự động. Dừng kết nối để xóa token riêng. Để trống để giữ token đang dùng.</p>
+        <details><summary>Nguồn quảng cáo từ webhook Messenger (tùy chọn)</summary>
+          <p class="small">Chỉ dùng Worker của bạn đã cấu hình theo hướng dẫn. Chrome tải mã khách và ID quảng cáo từ Worker. Với khách thiếu nguồn, bạn có thể tự chọn campaign.</p>
+          <div class="row"><label>Địa chỉ Worker <input id="orders-host" placeholder="https://tên.tài-khoản.workers.dev"></label>
+          <label>Khóa đọc <input type="password" id="orders-key" autocomplete="new-password"></label></div>
+        </details>
+        <div class="row"><button class="order-edit" id="orders-start" type="button">Lưu và quét từ đầu</button><button id="orders-stop" type="button" hidden>Dừng kết nối</button></div>
+      </div>
+      <div id="orders-profit"></div>
+      <p id="orders-error" class="order-error" role="status"></p>
+      <div id="orders-leads" hidden></div>
+      <div class="table-scroll"><table class="orders-table">
+        <thead><tr><th>Campaign</th><th>Khách hàng</th><th class="num">Đơn nhập / Meta</th><th class="num">Doanh thu</th><th class="num">Chi quảng cáo</th><th class="num">Lãi sau Ads</th><th class="num">ROAS</th><th></th></tr></thead>
+        <tbody id="orders-body"></tbody>
+      </table></div>
+      <p class="small">Lãi sau Ads = tổng lãi trước quảng cáo đã nhập − toàn bộ chi tiêu Meta trong kỳ. ROAS = doanh thu đã nhập / chi tiêu. Số liệu tạm tính đến khi bạn nhập đủ đơn.</p>
+    </section>
+    <section class="panel" id="detail"><div class="head"><h2>Bảng chi tiết</h2><details id="column-picker"><summary>Cột hiển thị</summary><div id="metric-selector" class="metric-selector"></div></details></div>
+      <div class="tabs" role="tablist" aria-label="Cấp dữ liệu" id="detail-tabs"><button role="tab" id="tab-campaigns" aria-controls="campaign-block" aria-selected="true">Campaign</button><button role="tab" id="tab-adsets" aria-controls="adset-block" aria-selected="false">Ad set</button><button role="tab" id="tab-ads" aria-controls="detail-ads" aria-selected="false">Creative</button></div>
+      <div role="tabpanel" id="campaign-block" aria-labelledby="tab-campaigns"><div class="table-scroll" tabindex="0" aria-label="Bảng campaign"><table><thead><tr id="campaign-header"></tr></thead><tbody id="campaign-table"></tbody></table></div></div>
+      <div role="tabpanel" id="adset-block" aria-labelledby="tab-adsets" hidden><div class="table-scroll" tabindex="0" aria-label="Bảng ad set"><table><thead><tr id="adset-header"></tr></thead><tbody id="adset-table"></tbody></table></div></div>
+      <div role="tabpanel" id="detail-ads" aria-labelledby="tab-ads" hidden><p id="creative-disabled" class="state">Bật giám sát creative trong Thiết lập để xem dữ liệu quảng cáo.</p><section class="monitor-creative" id="creative-monitoring-panel" aria-labelledby="creative-monitoring-title" hidden>
+            <div class="panel-head">
+              <div><h2 id="creative-monitoring-title">Ad</h2><p id="creative-updated-at"></p></div>
+            </div>
+            <p id="creative-period" class="monitor-period"></p>
+            <div id="creative-errors" class="monitor-problems" role="status"></div>
+            <div class="table-wrap monitor-table">
+              <table>
+                <thead><tr id="creative-header">
+                  <th>Ad</th><th>Trạng thái</th><th>Chi tiêu</th><th>Hiển thị</th><th>Tiếp cận</th><th>Frequency</th>
+                  <th>CTR liên kết</th><th>CPM</th><th>Lượt bắt đầu chat</th><th>Cost/Msg</th><th>Lượt mua</th>
+                  <th title="Lượt xem video 3 giây chia cho số lượt hiển thị">Hook rate</th>
+                  <th title="Lượt xem đến 50% video chia cho số lượt bắt đầu phát">Hold rate</th><th>Đánh giá creative</th>
+                </tr></thead>
+                <tbody id="creative-rows"></tbody>
+              </table>
+            </div>
+          </section></div>
+    </section>
+    <section id="automation" class="grid" aria-label="Tự động hóa"><section class="panel" id="scale-panel" aria-labelledby="scale-title" hidden>
+            <div class="panel-head"><div><h2 id="scale-title">Gợi ý scale</h2><p id="scale-range"></p></div></div>
+            <p id="scale-status" role="status"></p>
+            <div class="crm-scroll"><table>
+              <thead><tr><th scope="col">Đối tượng</th><th scope="col">Đơn / nguồn</th><th scope="col">ROAS / ngưỡng</th><th scope="col">Ổn định</th><th scope="col">Frequency</th><th scope="col">Ngân sách trước → sau</th><th scope="col">Thao tác</th></tr></thead>
+              <tbody id="scale-candidates"></tbody>
+            </table></div>
+          </section><section class="panel crm-panel" id="crm-panel" aria-labelledby="crm-title" hidden>
+            <div class="head"><h2 id="crm-title">Doanh thu CRM</h2><button id="open-crm" type="button">Nhập CRM</button></div><p id="crm-range" class="small"></p><p class="small">Rule CRM chỉ cảnh báo ở cấp campaign. CPA theo giờ dùng Pixel.</p>
+            <p id="crm-status" role="status"></p>
+            <div class="crm-scroll"><table>
+              <caption>Đối chiếu theo campaign</caption>
+              <thead><tr><th scope="col">Campaign</th><th scope="col">Nguồn</th><th scope="col">Ngày CRM</th><th scope="col">Đơn</th><th scope="col">Doanh thu</th><th scope="col">ROAS</th><th scope="col">CPA</th><th scope="col">Tin nhắn → đơn</th><th scope="col">Lãi/lỗ</th></tr></thead>
+              <tbody id="crm-summary"></tbody>
+            </table></div>
+            <ul id="crm-alerts" aria-label="Cảnh báo cấp campaign"></ul>
+            </section><p id="automation-empty" class="state">Bật Scale hoặc doanh thu CRM trong Thiết lập để xem dữ liệu tại đây.</p></section>
+    <section id="logs" class="panel"><div class="head"><h2>Nhật ký</h2></div><div class="tabs" role="tablist" aria-label="Loại nhật ký" id="log-tabs"><button role="tab" id="tab-actions" aria-controls="operations-tab" aria-selected="true">Hành động</button><button role="tab" id="tab-rules" aria-controls="action-feed" aria-selected="false">Cảnh báo rule</button><button role="tab" id="tab-sync" aria-controls="log-feed" aria-selected="false">Đồng bộ</button><button role="tab" id="tab-changes" aria-controls="change-history-feed" aria-selected="false">Thay đổi</button></div><div id="log-block"><div role="tabpanel" id="operations-tab" aria-labelledby="tab-actions"><div class="history-controls"><label>Ngày <input id="operation-date" type="date" /></label><label>Rule <select id="operation-rule"><option value="all">Tất cả</option></select></label><button id="export-operations" class="action-button muted" type="button">Xuất CSV</button></div><div id="operation-feed" class="feed"></div></div><div role="tabpanel" id="action-feed" class="feed" aria-labelledby="tab-rules" hidden></div><div role="tabpanel" id="log-feed" class="feed" aria-labelledby="tab-sync" hidden></div><div role="tabpanel" id="change-history-feed" class="feed" aria-labelledby="tab-changes" hidden></div></div></section>
+  </div>
+<section class="panel monitor-health" id="account-health-panel" aria-labelledby="account-health-title" hidden>
+            <div class="panel-head">
+              <div><h2 id="account-health-title">Sức khỏe tài khoản</h2><p id="account-health-time"></p></div>
+            </div>
+            <dl id="account-health-facts" class="monitor-facts"></dl>
+            <div id="account-health-errors" class="monitor-problems" role="status"></div>
+            <ul id="account-health-incidents" class="monitor-incidents"></ul>
+          </section>
+<section class="panel history-panel" id="history-section" aria-labelledby="history-title" hidden>
+            <div class="panel-head">
+              <div><h2 id="history-title">Lịch sử quảng cáo</h2><p id="history-state" role="status"></p></div>
+            </div>
+            <label class="history-progress"><span id="history-progress-label">0 / 30 ngày đã nạp</span>
+              <progress id="history-progress" max="30" value="0"></progress>
+            </label>
+            <p class="sync-issue" id="history-warning" role="status" hidden></p>
+            <div class="history-controls">
+              <label>Từ ngày <input id="history-start" type="date" /></label>
+              <label>Đến ngày <input id="history-end" type="date" /></label>
+              <button id="history-export" class="action-button muted" type="button">Xuất CSV lịch sử</button>
+              <button id="history-clear" class="action-button muted" type="button">Xóa lịch sử</button>
+            </div>
+          </section>
+<details class="panel report-meta"><summary>Thông tin kỳ báo cáo</summary><dl><div><dt>Campaign</dt><dd id="mini-campaign-count">—</dd></div><div><dt>Ad set</dt><dd id="mini-adset-count">—</dd></div><div><dt>ROAS tốt nhất</dt><dd id="mini-best-roas">—</dd></div><div><dt>Chi tiêu cao nhất</dt><dd id="mini-highest-spend">—</dd></div></dl></details>
+</main>
+<dialog id="confirmation" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title">Dừng khẩn cấp?</h2><p>Chuyển Ads Commander về chế độ Cảnh báo và dừng các thao tác tự động tiếp theo.</p><div class="row"><button value="cancel" autofocus>Hủy</button><button class="emergency" value="stop">Xác nhận dừng</button></div></form></dialog>
+<dialog id="crm-drawer" class="drawer" aria-labelledby="crm-drawer-title"><div class="head"><h2 id="crm-drawer-title">Nhập doanh thu CRM</h2><button type="button" data-close="crm-drawer">Đóng</button></div><p id="crm-drawer-status" role="status"></p><details open>
+              <summary>Nhập, sửa và xuất CRM</summary>
+              <form id="crm-form">
+                <label>Ngày <input name="date" type="date" required /></label>
+                <label>Campaign ID <input name="campaign_id" inputmode="numeric" maxlength="32" /></label>
+                <label>Tên campaign <input name="campaign_name" maxlength="255" /></label>
+                <label>Số đơn <input name="orders" type="number" min="0" max="1000000000000" required /></label>
+                <label>Doanh thu <input name="revenue" type="number" min="0" max="1000000000000" step="0.01" required /></label>
+                <label>Chi phí hàng bán <input name="cogs" type="number" min="0" max="1000000000000" step="0.01" /></label>
+                <button class="action-button" type="submit">Xem trước dòng nhập</button>
+              </form>
+              <div class="crm-controls">
+                <label>Tệp CSV <input id="crm-file" type="file" accept=".csv,text/csv" /></label>
+                <button class="action-button" type="button" id="crm-import">Xem trước CSV</button>
+                <button class="action-button" type="button" id="crm-export">Xuất toàn bộ CRM</button>
+              </div>
+              <p>Cột CSV: date, campaign_id hoặc campaign_name, orders, revenue và cogs (tùy chọn).</p>
+              <div id="crm-preview" aria-live="polite"></div>
+              <div class="crm-controls" id="crm-confirmation" hidden>
+                <button class="action-button" type="button" id="crm-confirm">Xác nhận lưu</button>
+                <button class="action-button" type="button" id="crm-cancel">Hủy bản xem trước</button>
+              </div>
+              <details><summary>Dữ liệu từng ngày trong kỳ</summary>
+                <label>Campaign <select id="crm-campaign"></select></label>
+                <div class="crm-scroll"><table>
+                  <thead><tr><th scope="col">Ngày</th><th scope="col">Đơn CRM</th><th scope="col">Doanh thu CRM</th><th scope="col">Chi phí hàng bán</th><th scope="col">Thao tác</th></tr></thead>
+                  <tbody id="crm-days"></tbody>
+                </table></div>
+              </details>
+              <details><summary>Nhật ký nhập gần đây</summary><ul id="crm-import-log"></ul></details>
+            </details></dialog>
+
+<dialog id="item-dialog" aria-labelledby="item-title"><div class="head"><h2 id="item-title">Chi tiết</h2><button data-close="item-dialog" aria-label="Đóng chi tiết">Đóng</button></div><div id="item-body"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="history-dialog" class="history-dialog" aria-labelledby="history-dialog-title">
+      <div class="panel-head">
+        <div><h2 id="history-dialog-title">Lịch sử</h2><p>14 ngày đã kết thúc</p></div>
+        <button id="history-dialog-close" class="action-button muted" type="button">Đóng</button>
+      </div>
+      <div id="history-detail-charts" class="history-detail-charts"></div>
+    </dialog>
+<dialog id="orders-dialog" aria-labelledby="orders-title">
+  <div class="head"><div><h2 id="orders-title">Chi tiết đơn hàng</h2><p class="small" id="orders-context"></p></div>
+    <button type="button" id="orders-close">Đóng</button></div>
+  <div id="orders-kpis"></div>
+  <div class="order-lines-head"><h3>Khách đã mua</h3><button type="button" id="orders-add">+ Thêm đơn</button></div>
+  <p class="small" id="orders-note"></p>
+  <div id="orders-suggestions" class="row"></div>
+  <div id="orders-lines"></div>
+  <p id="orders-ads-note" class="small"></p>
+  <div id="orders-breakdown"></div>
+  <div class="order-actions"><p id="orders-message" class="order-error" role="alert"></p><button type="button" class="primary" id="orders-save">Lưu đơn hàng</button></div>
+</dialog>
+<script src="shared.js"></script>
+<script src="history-db.js"></script>
+<script src="dashboard-history.js"></script>
+<script src="monitoring-metrics.js"></script>
+<script src="dashboard-monitoring.js"></script>
+<script src="crm-csv.js"></script>
+<script src="dashboard-crm.js"></script>
+<script src="dashboard-scale.js"></script>
+<script src="dashboard-tasks.js"></script>
+<script src="dashboard-orders.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

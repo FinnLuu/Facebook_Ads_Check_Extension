@@ -1,0 +1,5 @@
+*.zip
+google-apps-script/
+.env*
+node_modules/
+*.log

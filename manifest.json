@@ -1,10 +1,27 @@
 {
   "manifest_version": 3,
   "name": "Ads Commander",
-  "version": "1.0.0",
-  "description": "Track Facebook Ads performance, detect risky ad sets, and auto pause when CPA purchase exceeds your rule.",
-  "permissions": ["storage", "alarms", "notifications", "tabs"],
-  "host_permissions": ["https://graph.facebook.com/*", "https://api.telegram.org/*"],
+  "version": "1.8.1",
+  "description": "Theo dõi quảng cáo Meta, cảnh báo theo rule và tùy chọn tự động pause ad set.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://graph.facebook.com/*",
+    "https://api.telegram.org/*"
+  ],
+  "optional_permissions": [
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*.workers.dev/*",
+    "https://business.facebook.com/*",
+    "https://adsmanager.facebook.com/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
   "icons": {
     "16": "assets/icon-16.png",
     "48": "assets/icon-48.png",

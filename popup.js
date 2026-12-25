@@ -2,10 +2,24 @@ const {
   formatMoney,
   formatDateTime,
   getAdSetTone,
-  truncate
+  truncate,
+  isRunning,
+  OPERATION_MODES
 } = window.AdsCommanderShared;
 
 document.addEventListener("DOMContentLoaded", async () => {
+  document.getElementById("emergency-stop").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await sendMessage({ type: "emergency-stop" });
+      await refresh();
+    } catch (error) {
+      document.getElementById("sync-status").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
   document.getElementById("run-sync").addEventListener("click", async () => {
     await sendMessage({ type: "run-sync" });
     await refresh();
@@ -23,10 +37,13 @@ async function refresh() {
   const store = await sendMessage({ type: "get-state" });
   const settings = store.settings;
   const summary = store.summary;
-  const hotList = (store.snapshots || []).slice().sort((a, b) => b.cpa - a.cpa).slice(0, 3);
+  document.getElementById("operation-mode").textContent = settings.operationModeNeedsReview
+    ? "Cảnh báo · Hãy chọn lại chế độ trong Thiết lập"
+    : "Chế độ · " + (OPERATION_MODES[settings.operationMode] || OPERATION_MODES.alert);
+  const hotList = (store.snapshots || []).filter((row) => isRunning(row) && row.cpa != null).sort((a, b) => b.cpa - a.cpa).slice(0, 3);
 
-  document.getElementById("last-sync").textContent = formatDateTime(store.lastSyncAt);
-  document.getElementById("sync-status").textContent = humanStatus(store.lastSyncStatus);
+  document.getElementById("last-sync").textContent = formatDateTime(store.lastSyncAt, store.accountTimeZone);
+  document.getElementById("sync-status").textContent = store.syncIssue?.kind === "token" ? "Token lỗi/hết hạn" : humanStatus(store.lastSyncStatus);
   document.getElementById("kpi-spend").textContent = formatMoney(summary.totalSpend, settings.currency);
   document.getElementById("kpi-purchases").textContent = summary.totalPurchases;
   document.getElementById("kpi-cpa").textContent = formatMoney(summary.averageCpa, settings.currency);
@@ -34,7 +51,7 @@ async function refresh() {
 
   const target = document.getElementById("hot-list");
   if (!hotList.length) {
-    target.innerHTML = `<div class="hot-item"><span>Chưa có dữ liệu. Hãy mở dashboard và nhập access token + ad account ID.</span></div>`;
+    target.innerHTML = `<div class="hot-item"><span>Chưa có ad set đang chạy có CPA.</span></div>`;
     return;
   }
 
@@ -55,6 +72,7 @@ async function refresh() {
 
 function humanStatus(status) {
   if (status === "success") return "Ổn định";
+  if (status === "partial") return "Có lỗi dữ liệu";
   if (status === "error") return "Lỗi sync";
   if (status === "running") return "Đang chạy";
   if (status === "needs_config") return "Thiếu cấu hình";

@@ -1,0 +1,53 @@
+#orders .order-link,.order-edit {color:var(--accent-ink);font-weight:650}
+.order-edit {white-space:nowrap;background:var(--accent-bg);border-color:transparent;min-height:32px}
+#orders .order-link {font-size:var(--sm);text-decoration:none;padding:6px}
+#orders-badge {color:var(--accent-ink);background:var(--accent-bg)}
+#orders .table-scroll {margin:12px 0}
+#orders-help {max-width:110ch}
+#orders-setup,#orders-profit {padding:14px;background:var(--bg);border-radius:var(--control);margin:12px 0}
+#orders-setup .row {margin:12px 0;align-items:center;flex-wrap:wrap}
+#orders-setup input:not([type=checkbox]) {width:220px}
+#orders-profit {display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#orders-profit b {font-size:16px;display:block;margin-top:4px}
+#orders-profit:empty {display:none}
+.orders-table td:first-child {min-width:160px;max-width:250px}
+.orders-table td:nth-child(2) {min-width:115px;max-width:190px}
+.orders-table tbody tr:hover {background:var(--bg)}
+.orders-table small,#orders-breakdown small {display:block;margin-top:3px}
+#orders-leads {background:var(--bg);border-radius:var(--control);padding:16px;margin-top:14px;max-height:320px;overflow:auto}
+.order-lead {display:grid;grid-template-columns:1fr minmax(140px,34%) auto auto;gap:12px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#orders-dialog {width:min(960px,96vw);max-height:90vh;box-shadow:0 16px 56px #0003;padding-bottom:0}
+#orders-dialog .head {align-items:center}
+#orders-dialog .head>div {flex:1;min-width:150px}
+#orders-dialog h2 {font-size:21px;line-height:1.25}
+#orders-dialog p {margin:4px 0}
+#orders-kpis {display:grid;grid-template-columns:.8fr repeat(3,1.25fr) .7fr;background:var(--bg);border-radius:12px;gap:14px;padding:16px}
+#orders-kpis strong {display:block;font-size:17px;letter-spacing:-.02em;margin-top:4px}
+.order-lines-head,.order-actions {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.order-lines-head {margin-top:16px}
+.order-lines-head h3 {font-size:16px}
+#orders-add {color:var(--accent-ink);font-weight:650}
+.order-line {display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr auto;gap:10px;align-items:end;border-bottom:1px solid var(--line);padding:14px 0}
+.order-line label {display:grid;gap:4px;font-size:var(--xs);font-weight:600;color:var(--muted);min-width:0}
+.order-line input,.order-line select {font-size:var(--base);font-weight:500;min-height:40px;padding:8px 10px;width:100%}
+.order-line input[inputmode] {text-align:right;font-variant-numeric:tabular-nums}
+.order-line .order-ad {grid-column:1/-2;display:flex;align-items:center;white-space:nowrap;gap:12px}
+.order-line select {font-size:var(--sm);min-height:32px;padding-block:4px;flex:1}
+.order-remove {color:var(--risk);border:0;font-size:20px;padding:0;width:32px;height:40px}
+.order-remove:hover {background:var(--risk-bg)}
+#orders-dialog #orders-ads-note {margin:18px 0 4px}
+#orders-breakdown td:first-child {min-width:150px}
+.order-actions {position:sticky;bottom:0;z-index:2;border-top:1px solid var(--line);background:var(--surface);padding:14px 0;margin-top:12px}
+#orders-save {white-space:nowrap;min-height:42px;padding-inline:24px}
+.order-error,.order-loss {color:var(--risk)}
+.order-positive {color:var(--good)}
+@media(max-width:780px){
+  #orders-dialog {padding:14px 14px 0}
+  #orders-kpis {grid-template-columns:repeat(2,1fr)}
+  .order-line {grid-template-columns:1fr 1fr 32px}
+  .order-line label:nth-child(3) {grid-column:1}
+  .order-line .order-ad {grid-column:1/-1}
+  .order-lead {grid-template-columns:1fr auto}
+  .order-lead select,.order-lead>div {grid-column:1/-1}
+}
+

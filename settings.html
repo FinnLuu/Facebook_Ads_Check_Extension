@@ -11,16 +11,44 @@
       <header class="settings-topbar">
         <div>
           <p class="eyebrow">Thiết lập hệ thống</p>
-          <h1>Meta API, rule và Telegram</h1>
+          <h1>Thiết lập Ads Commander</h1>
           <p class="lede">Tất cả phần cấu hình được tách riêng để trang tổng quan chỉ còn số liệu và báo cáo.</p>
         </div>
         <div class="settings-actions">
+          <button id="go-billing" class="secondary">Chi phí Ads</button>
           <button id="open-dashboard" class="secondary">Mở tổng quan</button>
-          <button id="send-telegram-summary" class="primary">Gửi test Telegram</button>
         </div>
       </header>
 
       <main class="settings-grid">
+        <section id="billing" class="settings-panel" aria-labelledby="billing-title">
+          <div class="panel-head">
+            <div class="billing-head">
+              <h2 id="billing-title">Chi phí Ads · 12:00 hằng ngày</h2>
+              <strong id="billing-state">Đang kiểm tra…</strong>
+            </div>
+            <p>Giờ Việt Nam · Meta 676807136629693 → <a href="https://docs.google.com/spreadsheets/d/1yMyrkLZZ3aosOz9pOJ_zoFbPa6dtqChGTkdRU-WpA-U/edit?gid=609856754#gid=609856754" target="_blank" rel="noopener">Thu Chi · cột C</a>. Ghi tổng tiền đã thanh toán từ số dư trả trước vào ngày liền trước. Chỉ điền ô trống từ 25/12/2026.</p>
+          </div>
+          <div id="billing-last" hidden></div>
+          <details id="billing-setup">
+            <summary>Kết nối Google Sheets một lần</summary>
+            <ol>
+              <li>Đăng nhập Meta bằng giao diện tiếng Việt. Chọn <b>Xem thử</b> để đối chiếu ngày và số tiền. Giữ tab thanh toán chạy nền.</li>
+              <li><button type="button" id="billing-copy" class="secondary">Sao chép mã Apps Script</button> Mở <a href="https://script.google.com/home" target="_blank" rel="noopener">Google Apps Script</a> bằng tài khoản sửa được file. Tạo dự án riêng tư mới, thay mã mẫu bằng mã vừa sao chép rồi lưu. Mã có khóa riêng cho trình duyệt này, đừng chia sẻ.</li>
+              <li>Chọn <b>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</b>. Thực thi với tư cách <b>Tôi</b>, quyền truy cập <b>Bất kỳ ai</b>. Cấp quyền Google sau khi kiểm tra mã. Chỉ yêu cầu có chữ ký hợp lệ mới được xử lý. Giữ nguyên quyền riêng tư của bảng tính.</li>
+              <li>Dán URL ứng dụng web bên dưới. Nút kết nối kiểm tra cả hai bên và bật lịch từ trưa tiếp theo, chưa ghi dữ liệu.</li>
+            </ol>
+            <label for="billing-url">URL ứng dụng web</label>
+            <input type="url" id="billing-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+          </details>
+          <div class="settings-actions">
+            <button type="button" id="billing-preview" class="secondary">Xem thử</button>
+            <button type="button" id="billing-enable" class="primary">Kết nối và bật lịch</button>
+            <button type="button" id="billing-run" class="primary" hidden>Ghi ngay</button>
+            <button type="button" id="billing-disable" class="secondary" hidden>Tắt lịch</button>
+          </div>
+          <output id="billing-feedback" role="status"></output>
+        </section>
         <section class="settings-panel">
           <div class="panel-head">
             <h2>Kết nối Meta API</h2>
@@ -29,7 +57,12 @@
           <form id="settings-form" class="settings-form">
             <label>
               <span>Access token</span>
-              <textarea name="accessToken" rows="4" placeholder="EAAB..."></textarea>
+              <input name="accessToken" type="password" autocomplete="new-password" />
+              <small class="field-note">Để trống để giữ token đã lưu.</small>
+            </label>
+            <label class="toggle-row">
+              <span>Xóa access token đã lưu</span>
+              <input name="accessTokenClear" type="checkbox" />
             </label>
             <div class="two-col">
               <label>
@@ -38,7 +71,7 @@
               </label>
               <label>
                 <span>Graph API version</span>
-                <input name="apiVersion" type="text" placeholder="v19.0" />
+                <input name="apiVersion" type="text" placeholder="v27.0" />
               </label>
             </div>
             <div class="two-col">
@@ -71,34 +104,116 @@
 
             <div class="panel-head section-space">
               <h2>Rule vận hành</h2>
-              <p>Ngưỡng CPA, spend và cách hệ thống phản ứng.</p>
+              <p>Dashboard dùng cùng ngưỡng với rule. Khung xét rule dùng múi giờ tài khoản Meta.</p>
             </div>
             <div class="two-col">
               <label>
-                <span>CPA ngưỡng (VND)</span>
-                <input name="cpaThreshold" type="number" min="1" />
+                <span>Khung xét rule</span>
+                <select name="ruleWindow">
+                  <option value="today">Hôm nay</option>
+                  <option value="yesterday">Hôm qua</option>
+                  <option value="last_3d">3 ngày gần nhất</option>
+                  <option value="last_7d">7 ngày gần nhất</option>
+                </select>
               </label>
               <label>
-                <span>Spend tối thiểu (VND)</span>
-                <input name="spendThreshold" type="number" min="1" />
+                <span>Số giờ gần nhất cho CPA và cost / tin nhắn</span>
+                <input name="ruleHours" type="number" min="1" max="24" required />
               </label>
             </div>
-            <label class="toggle-row">
-              <span>Tự động pause ad set</span>
-              <input name="autoPause" type="checkbox" />
+            <div id="rule-fields"></div>
+            <div id="operation-review" class="setting-notice" role="status" hidden>
+              Auto-pause cũ đã chuyển về Cảnh báo. Hãy chọn lại chế độ và lưu.
+            </div>
+            <label>
+              <span>Chế độ vận hành</span>
+              <select name="operationMode" required>
+                <option value="" disabled>Chọn chế độ vận hành</option>
+                <option value="view">Chỉ xem</option>
+                <option value="alert">Cảnh báo</option>
+                <option value="dryrun">Dry-run · ghi việc sẽ làm</option>
+                <option value="auto">Tự động · cho phép đổi trạng thái</option>
+              </select>
             </label>
+            <div class="rule-box">
+              <h3>Giới hạn tự động</h3>
+              <div class="two-col">
+                <label><span>Tuổi ad set tối thiểu (giờ)</span><input name="minAgeHours" type="number" min="1" max="720" required /></label>
+                <label><span>Miễn rule sau khi bật lại (giờ)</span><input name="resumeGraceHours" type="number" min="1" max="168" required /></label>
+                <label><span>Chi tiêu tối thiểu trong giờ đầu ngày (VND)</span><input name="firstHourMinSpend" type="number" min="1" max="1000000000" required /></label>
+                <label><span>Pause tối đa mỗi chu kỳ</span><input name="maxPerCycle" type="number" min="1" max="100" required /></label>
+                <label><span>Pause tối đa mỗi ngày</span><input name="maxPerDay" type="number" min="1" max="500" required /></label>
+                <label><span>Ngân sách ngày được pause tối đa (%)</span><input name="maxBudgetPercent" type="number" min="1" max="100" required /></label>
+              </div>
+              <label><span>Tag chỉ cảnh báo</span><input name="exemptTags" type="text" placeholder="test, scale" /><small class="field-note">Tách các tag bằng dấu phẩy.</small></label>
+            </div>
             <label class="toggle-row">
               <span>Bật thông báo Chrome</span>
               <input name="notificationsEnabled" type="checkbox" />
             </label>
 
             <div class="panel-head section-space">
+              <h2>Lịch sử quảng cáo</h2>
+              <p>Giữ snapshot theo giờ và số liệu ngày trong 60 ngày trên trình duyệt.</p>
+            </div>
+            <label class="toggle-row">
+              <span>Lưu lịch sử và nạp 30 ngày gần nhất</span>
+              <input type="checkbox" name="historyEnabled" />
+            </label>
+
+            <div class="panel-head section-space">
+              <h2>Giám sát creative và sức khỏe</h2>
+              <p>Kỳ đánh giá creative độc lập với bộ lọc ngày. Baseline lấy bảy ngày liền trước.</p>
+            </div>
+            <label class="toggle-row"><span>Theo dõi creative</span><input type="checkbox" name="creativeMonitoringEnabled" /></label>
+            <div class="two-col">
+              <label><span>Số ngày trong kỳ đánh giá</span><input type="number" name="assessmentDays" min="1" max="30" required /></label>
+              <label><span>Frequency tối thiểu</span><input type="number" name="minFrequency" min="1" max="100" step="any" required /></label>
+              <label><span>Mức giảm tối thiểu (%)</span><input type="number" name="dropPercent" min="1" max="100" step="any" required /></label>
+              <label><span>Chi tiêu tối thiểu</span><input type="number" name="minSpend" min="1" max="1000000000" required /></label>
+              <label><span>Hiển thị tối thiểu</span><input type="number" name="minImpressions" min="1" max="10000000" required /></label>
+              <label><span>Số ngày đủ dữ liệu trong baseline</span><input type="number" name="minBaselineDays" min="1" max="7" required /></label>
+            </div>
+            <label class="toggle-row"><span>Theo dõi sức khỏe tài khoản</span><input type="checkbox" name="accountHealthEnabled" /></label>
+            <label><span>Cảnh báo đỏ khi hạn mức còn dưới (%)</span><input type="number" name="lowCapRemainingPercent" min="1" max="100" step="any" required /></label>
+
+            <div class="panel-head section-space">
+              <h2>Doanh thu CRM</h2>
+              <p>Rule nguồn CRM xét theo campaign trong khung xét rule ở trên. Rule CRM chỉ cảnh báo, kể cả ở chế độ Tự động. CPA theo giờ luôn dùng Pixel.</p>
+            </div>
+            <label class="toggle-row"><span>Bật doanh thu CRM</span><input type="checkbox" name="crmEnabled" /></label>
+            <label><span>Nguồn rule ROAS thấp</span><select name="crmRoasSource"><option value="pixel">Pixel</option><option value="crm">CRM (nhập tay)</option></select></label>
+            <label class="toggle-row"><span>Bật cảnh báo CPA cấp campaign theo ngày</span><input type="checkbox" name="crmCpaEnabled" /></label>
+            <div class="two-col">
+              <label><span>Nguồn CPA cấp campaign</span><select name="crmCpaSource"><option value="pixel">Pixel</option><option value="crm">CRM (nhập tay)</option></select></label>
+              <label><span>Ngưỡng CPA cấp campaign</span><input name="crmCpaThreshold" type="number" min="1" max="1000000000" required /></label>
+            </div>
+            <div class="panel-head section-space">
+              <h2>Gợi ý scale</h2>
+              <p>Đánh giá theo ngày đã kết thúc, dùng múi giờ tài khoản Meta. Chỉ bấm tăng trong Tự động mới gửi lệnh ghi ngân sách.</p>
+            </div>
+            <label class="toggle-row"><span>Bật gợi ý scale</span><input type="checkbox" name="scaleEnabled" /></label>
+            <div class="two-col">
+              <label><span>Số ngày đánh giá</span><input name="scaleDays" type="number" min="1" max="30" required /></label>
+              <label><span>Số ngày ổn định liên tiếp</span><input name="scaleStableDays" type="number" min="1" max="30" required /></label>
+              <label><span>Số đơn tối thiểu trong kỳ</span><input name="scaleMinOrders" type="number" min="1" max="1000000" required /></label>
+              <label><span>Hệ số an toàn trên ROAS hòa vốn</span><input name="scaleSafetyFactor" type="number" min="1" max="10" step="any" required /></label>
+              <label><span>Frequency phải thấp hơn</span><input name="scaleMaxFrequency" type="number" min="1" max="100" step="any" required /></label>
+              <label><span>Mức tăng đề xuất mỗi lần (%)</span><input name="scaleBudgetPercent" type="number" min="1" max="20" step="any" required /></label>
+              <label><span>Nguồn doanh thu và số đơn</span><select name="scaleSource"><option value="pixel">Pixel</option><option value="crm">CRM (chỉ campaign CBO)</option></select></label>
+            </div>
+            <div class="panel-head section-space">
               <h2>Telegram</h2>
               <p>Gửi alert và báo cáo tổng quan về bot Telegram của bạn.</p>
             </div>
             <label>
               <span>Bot token</span>
-              <input name="telegramBotToken" type="password" />
+              <input name="telegramBotToken" type="password" autocomplete="new-password" />
+              <small class="field-note">Để trống để giữ token đã lưu.</small>
+            </label>
+            <label class="toggle-row">
+              <span>Xóa bot token đã lưu</span>
+              <input name="telegramBotTokenClear" type="checkbox" />
             </label>
             <label>
               <span>Chat ID</span>
@@ -108,10 +223,44 @@
               <span>Gửi alert lên Telegram</span>
               <input name="telegramAlertsEnabled" type="checkbox" />
             </label>
+            <label>
+              <span>Cooldown cảnh báo Telegram (giờ)</span>
+              <input name="telegramCooldownHours" type="number" min="1" max="168" step="any" required />
+            </label>
             <label class="toggle-row">
-              <span>Gửi báo cáo tổng quan sau mỗi sync</span>
+              <span>Bật gửi báo cáo Telegram theo giờ cố định</span>
               <input name="telegramSummaryEnabled" type="checkbox" />
             </label>
+            <div class="two-col">
+              <label class="toggle-row"><span>Báo cáo sáng</span><input name="report-enabled-morning" type="checkbox" /></label>
+              <label><span>Giờ gửi buổi sáng</span><input name="report-time-morning" type="time" required /></label>
+              <button type="button" id="test-report-morning" class="secondary">Gửi thử buổi sáng</button>
+              <span></span>
+              <label class="toggle-row"><span>Báo cáo trưa</span><input name="report-enabled-midday" type="checkbox" /></label>
+              <label><span>Giờ gửi buổi trưa</span><input name="report-time-midday" type="time" required /></label>
+              <button type="button" id="test-report-midday" class="secondary">Gửi thử buổi trưa</button>
+              <span></span>
+              <label class="toggle-row"><span>Báo cáo tối</span><input name="report-enabled-evening" type="checkbox" /></label>
+              <label><span>Giờ gửi buổi tối</span><input name="report-time-evening" type="time" required /></label>
+              <button type="button" id="test-report-evening" class="secondary">Gửi thử buổi tối</button>
+            </div>
+            <small class="field-note">Dùng giờ tài khoản Meta. Gửi thử dùng cấu hình đã lưu.</small>
+
+            <div class="panel-head section-space">
+              <h2>Hiệu quả kinh doanh</h2>
+              <p>Dùng để ước tính lợi nhuận, doanh thu thay thế và ROAS hòa vốn.</p>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>Giá trị đơn hàng trung bình (VND)</span>
+                <input name="averageOrderValue" type="number" min="0" />
+              </label>
+              <label>
+                <span>Biên lợi nhuận trung bình (%)</span>
+                <input name="profitMarginPercent" type="number" min="1" max="100" />
+              </label>
+            </div>
+
 
             <div class="panel-head section-space">
               <h2>Chỉ số mặc định</h2>
@@ -120,11 +269,57 @@
             <div id="settings-metric-grid" class="metric-grid"></div>
             <button class="primary block-button" type="submit">Lưu cấu hình</button>
           </form>
+          <section class="rule-tester" aria-labelledby="rule-test-title">
+            <div class="panel-head section-space">
+              <h2 id="rule-test-title">Test rule</h2>
+              <p>Dùng cấu hình đang nhập ở trên và số liệu giả dưới đây.</p>
+            </div>
+            <form id="rule-test-form" class="settings-form">
+              <div class="two-col">
+                <label><span>Chi tiêu khung xét rule (VND)</span><input name="spend" type="number" min="0" value="220000" required /></label>
+                <label><span>Lượt mua khung xét rule</span><input name="purchases" type="number" min="0" value="0" required /></label>
+                <label><span>Lượt bắt đầu chat khung xét rule</span><input name="messageStarts" type="number" min="0" value="0" required /></label>
+                <label><span>ROAS</span><input name="roas" type="number" min="0" step="any" value="0" required /></label>
+                <label><span>CTR (%)</span><input name="ctr" type="number" min="0" step="any" value="1" required /></label>
+                <label><span>CPM (VND)</span><input name="cpm" type="number" min="0" value="60000" required /></label>
+                <label><span>Chi tiêu trong khung giờ gần nhất (VND)</span><input name="recentSpend" type="number" min="0" value="150000" required /></label>
+                <label><span>Lượt mua trong khung giờ gần nhất</span><input name="recentPurchases" type="number" min="0" value="0" required /></label>
+                <label><span>Lượt bắt đầu chat trong khung giờ gần nhất</span><input name="recentMessages" type="number" min="0" value="0" required /></label>
+                <label><span>Cost / tin nhắn baseline (VND)</span><input name="baselineCost" type="number" min="0" value="40000" required /></label>
+                <label><span>Số ngày đủ dữ liệu baseline</span><input name="baselineDays" type="number" min="0" max="7" value="3" required /></label>
+                <label><span>Tuổi ad set (giờ)</span><input name="ageHours" type="number" min="0" step="any" value="48" required /></label>
+                <label><span>Tag campaign</span><input name="tag" type="text" /></label>
+                <label><span>Trạng thái ad set</span><select name="status"><option>ACTIVE</option><option>PAUSED</option></select></label>
+                <label><span>Trạng thái campaign</span><select name="campaignStatus"><option>ACTIVE</option><option>PAUSED</option></select></label>
+                <label><span>Giai đoạn học</span><select name="learningStatus">
+                  <option value="SUCCESS">Đã hoàn tất</option><option value="LEARNING">Đang learning</option>
+                  <option value="FAIL">Learning limited</option><option value="">Chưa rõ</option>
+                </select></label>
+                <label><span>Số giờ từ lần bật lại gần nhất</span><input name="hoursSinceResume" type="number" min="0" step="any" placeholder="Chưa bật lại" /></label>
+                <label><span>Giờ của tài khoản (0–23)</span><input name="hour" type="number" min="0" max="23" value="10" required /></label>
+                <label><span>Chi tiêu hôm nay (VND)</span><input name="todaySpend" type="number" min="0" value="220000" required /></label>
+                <label><span>Lần vi phạm liên tiếp đã xác nhận</span><input name="confirmations" type="number" min="0" max="2" value="2" required /></label>
+                <label><span>Số ad set ACTIVE khác trong campaign</span><input name="activeSiblings" type="number" min="0" value="2" required /></label>
+                <label><span>Ngân sách ngày của ad set (VND)</span><input name="dailyBudget" type="number" min="0" value="100000" required /></label>
+                <label><span>Tổng ngân sách ngày đang chạy (VND)</span><input name="runningBudget" type="number" min="0" value="500000" required /></label>
+                <label><span>Ngân sách đã pause hôm nay (VND)</span><input name="pausedBudget" type="number" min="0" value="0" required /></label>
+                <label><span>Đã pause trong chu kỳ</span><input name="cycleCount" type="number" min="0" value="0" required /></label>
+                <label><span>Đã pause hôm nay</span><input name="dailyCount" type="number" min="0" value="0" required /></label>
+              </div>
+              <label class="toggle-row"><span>Ngân sách chung hoặc lifetime</span><input name="sharedBudget" type="checkbox" /></label>
+              <label class="toggle-row"><span>Đã xác minh được lịch sử trạng thái</span><input name="knownActivity" type="checkbox" checked /></label>
+              <button type="submit" class="secondary">Chạy test rule</button>
+              <div id="rule-test-result" class="setting-notice" role="status" hidden></div>
+            </form>
+          </section>
         </section>
       </main>
       <div id="toast" class="toast"></div>
     </div>
     <script src="shared.js"></script>
+    <script src="automation-rules.js"></script>
     <script src="settings.js"></script>
+    <script src="billing.js"></script>
+    <script src="settings-billing.js"></script>
   </body>
   </html>
